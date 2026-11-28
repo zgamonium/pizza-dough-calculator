@@ -1,0 +1,37 @@
+# ---- Build output -----------------------------------------------------------
+# The executable and its config are produced by app/build.ps1 (csc).
+app/PizzaCalculator.exe
+app/PizzaCalculator.exe.config
+app/*.pdb
+app/*.obj
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# ---- Installer output -------------------------------------------------------
+# Produced by installer/build-setup.ps1 (Inno Setup).
+PizzaCalculator-Setup-*.exe
+installer/tmp/
+installer/*.log
+
+# ---- Tests ------------------------------------------------------------------
+tests/last-run.json
+tests/webview2-smoke.json
+tests/screens/
+tests/appdata/
+tests/startup.log
+tests/.chrome-profile/
+node_modules/
+npm-debug.log*
+
+# ---- OS / editors -----------------------------------------------------------
+Thumbs.db
+desktop.ini
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+tests/*.log

@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light dark" />
+<title>Pizza Dough Calculator</title>
+<style>
+  :root {
+    --bg: #F3F3F3;
+    --card: #FFFFFF;
+    --card-border: rgba(0,0,0,0.0578);
+    --text: #1A1A1A;
+    --text-2: #5D5D5D;
+    --text-3: #6B6B6B;
+    --danger: #C42B1C;
+    --warn-text: #7A4B00;
+    --warn-bg: #FFF4CE;
+    --warn-border: #EBCB80;
+    --accent: #0067C0;
+    --accent-hover: #1975C4;
+    --accent-text: #FFFFFF;
+    --divider: #E5E5E5;
+    --control-bg: #FFFFFF;
+    --control-border: #D1D1D1;
+    --track: #C9C9C9;
+    --hover: rgba(0,0,0,0.037);
+    --active: rgba(0,0,0,0.06);
+    --seg-track: rgba(0,0,0,0.05);
+    --thumb-ring: rgba(0,0,0,0.16);
+    --shadow: 0 1px 2px rgba(0,0,0,0.06), 0 2px 6px rgba(0,0,0,0.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #202020;
+      --card: #2B2B2B;
+      --card-border: rgba(255,255,255,0.08);
+      --text: #FFFFFF;
+      --text-2: #B8B8B8;
+      --text-3: #9C9C9C;
+      --danger: #FF99A4;
+      --warn-text: #FFD08A;
+      --warn-bg: rgba(255, 185, 0, 0.12);
+      --warn-border: rgba(255, 185, 0, 0.32);
+      --accent: #4CC2FF;
+      --accent-hover: #6BCBFF;
+      --accent-text: #003449;
+      --divider: rgba(255,255,255,0.08);
+      --control-bg: #2B2B2B;
+      --control-border: #4D4D4D;
+      --track: #5A5A5A;
+      --hover: rgba(255,255,255,0.06);
+      --active: rgba(255,255,255,0.09);
+      --seg-track: rgba(255,255,255,0.06);
+      --thumb-ring: rgba(0,0,0,0.4);
+      --shadow: 0 2px 8px rgba(0,0,0,0.35);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .app { max-width: 1280px; margin: 0 auto; padding: 14px 22px 40px; }
+
+  /* Header */
+  .app-header { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 2px 2px 14px; }
+  .header-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .ghost-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--card); color: var(--text);
+    border: 1px solid var(--control-border); border-radius: 6px;
+    padding: 7px 13px; font-family: inherit; font-size: 13px; font-weight: 500;
+    cursor: pointer; box-shadow: var(--shadow); transition: background .12s;
+  }
+  .ghost-btn:hover { background: var(--hover); }
+  .ghost-btn svg { width: 15px; height: 15px; }
+  .logo {
+    width: 36px; height: 36px; border-radius: 9px; flex: none;
+    display: grid; place-items: center; font-size: 20px;
+    background: var(--accent); color: var(--accent-text);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+  }
+  .app-header h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.2px; }
+  .app-header .subtitle { margin: 1px 0 0; font-size: 12.5px; color: var(--text-2); }
+
+  /* Sections */
+  .section { margin-bottom: 14px; }
+  .section-title { margin: 0 0 8px; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 13px 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 10px;
+  }
+  .card-title { margin: 0 0 2px; font-size: 14.5px; font-weight: 600; }
+  .card-desc { margin: 0 0 12px; font-size: 12px; color: var(--text-3); }
+
+  /* Presets */
+  .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 820px) { .presets { grid-template-columns: repeat(2, 1fr); } }
+  .preset {
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 8px;
+    padding: 9px 13px; text-align: left; cursor: pointer; color: var(--text);
+    font-family: inherit; box-shadow: var(--shadow); transition: background .12s, border-color .12s, transform .12s;
+  }
+  .preset:hover { background: var(--hover); }
+  .preset:active { transform: translateY(1px); }
+  .preset .p-name { font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+  .preset .p-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+  .preset .p-sub { display: block; margin-top: 3px; font-size: 11.5px; color: var(--text-3); }
+  .preset.on { background: var(--accent); border-color: transparent; box-shadow: 0 3px 10px rgba(0,0,0,0.22); }
+  .preset.on .p-name { color: var(--accent-text); }
+  .preset.on .p-dot { background: var(--accent-text); }
+  .preset.on .p-sub { color: var(--accent-text); opacity: .82; }
+
+  /* Layout */
+  .layout { display: grid; grid-template-columns: minmax(0,1fr) 380px; gap: 16px; align-items: start; }
+  @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+
+  /* Single-line parameter row */
+  .param { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .param:last-child { margin-bottom: 0; }
+  .param-label { flex: 0 0 150px; font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .block-label { display: block; font-size: 13px; color: var(--text); margin-bottom: 8px; }
+
+  .num-wrap { display: flex; align-items: center; gap: 4px; flex: none; }
+  .numin {
+    width: 60px; height: 30px; padding: 0 8px; text-align: right;
+    background: var(--control-bg); border: 1px solid var(--control-border); border-radius: 6px;
+    color: var(--text); font-size: 13.5px; font-family: inherit;
+  }
+  .numin:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .numin.invalid { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+  .numin.invalid:focus { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+  input[type=number]::-webkit-outer-spin-button, input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+  .unit { font-size: 12.5px; color: var(--text-3); min-width: 16px; }
+
+  /* Slider (WinUI-like) */
+  .slider { -webkit-appearance: none; appearance: none; flex: 1; min-width: 40px; height: 4px; border-radius: 2px; background: var(--track); outline: none; cursor: pointer; }
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--accent); border: 5px solid var(--card);
+    box-shadow: 0 0 0 1px var(--thumb-ring), 0 2px 4px rgba(0,0,0,0.2);
+    margin-top: -8px; transition: transform .1s;
+  }
+  .slider:hover::-webkit-slider-thumb { transform: scale(1.1); }
+  .slider:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+  .slider:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+  }
+  .slider::-moz-range-thumb {
+    width: 20px; height: 20px; border-radius: 50%; background: var(--accent);
+    border: 5px solid var(--card); box-shadow: 0 0 0 1px var(--thumb-ring), 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .slider:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+  }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .slider::-moz-range-track { height: 4px; border-radius: 2px; background: var(--track); }
+
+  /* Tooltip */
+  .tt { position: relative; display: inline-flex; vertical-align: middle; cursor: help; color: var(--text-3); }
+  .tt svg { display: block; }
+  .ttbox {
+    position: absolute; bottom: 150%; left: 0; width: 260px; max-width: calc(100vw - 48px);
+    background: var(--card); color: var(--text); font-size: 12px; line-height: 1.5;
+    padding: 10px 12px; border-radius: 8px; border: 1px solid var(--card-border);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.25); opacity: 0; pointer-events: none;
+    transition: opacity .15s; z-index: 40; font-weight: 400;
+  }
+  .ttbox::after { content: ''; position: absolute; top: 100%; left: 18px; border: 6px solid transparent; border-top-color: var(--card); }
+  .tt:hover .ttbox, .tt:focus .ttbox, .tt:focus-visible .ttbox { opacity: 1; }
+
+  /* Segmented control (yeast type) */
+  .segmented { display: flex; gap: 4px; background: var(--seg-track); border-radius: 8px; padding: 4px; }
+  .yeast-btn {
+    flex: 1; border: none; background: transparent; color: var(--text); cursor: pointer;
+    font-family: inherit; font-size: 12.5px; border-radius: 6px; padding: 6px 8px;
+    transition: background .12s; line-height: 1.25;
+  }
+  .yeast-btn:hover { background: var(--hover); }
+  .yeast-btn .yb-name { display: block; font-weight: 600; }
+  .yeast-btn .yb-sub { display: block; font-size: 11px; color: var(--text-3); }
+  .yeast-btn.on { background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,0.18), 0 0 0 1px var(--card-border); }
+  .yeast-btn.on .yb-sub { color: var(--text-2); }
+
+  /* Two-col grid inside card */
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px 14px; }
+  .grid2 .param-label { flex: 0 0 auto; }
+  @media (max-width: 600px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Results */
+  .results-sticky { position: sticky; top: 12px; }
+  @media (max-width: 1100px) { .results-sticky { position: static; } }
+
+  .r-list { list-style: none; margin: 0; padding: 0; }
+  .r-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--divider); }
+  .r-item:last-child { border-bottom: none; }
+  .r-name { display: flex; align-items: center; gap: 10px; color: var(--text-2); }
+  .r-name svg { width: 16px; height: 16px; color: var(--text-3); flex: none; }
+  .r-val { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .r-item.dim { opacity: .45; }
+
+  .r-note { margin: 6px 0 0; font-size: 11.5px; color: var(--text-3); }
+  .tech { margin: 4px 0 0; font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .warn {
+    margin: 8px 0 0; padding: 7px 10px; font-size: 11.5px; line-height: 1.4;
+    color: var(--warn-text); background: var(--warn-bg);
+    border: 1px solid var(--warn-border); border-radius: 6px;
+  }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--divider); margin-top: 8px; padding-top: 10px; }
+  .stat { text-align: center; }
+  .stat + .stat { border-left: 1px solid var(--divider); }
+  .stat .s-label { font-size: 10.5px; color: var(--text-3); }
+  .stat .s-val { font-size: 13.5px; font-weight: 600; margin-top: 1px; font-variant-numeric: tabular-nums; }
+
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    background: var(--accent); color: var(--accent-text); border: none; border-radius: 6px;
+    padding: 9px 16px; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer;
+    transition: background .12s;
+  }
+  .btn:hover { background: var(--accent-hover); }
+  .btn svg { width: 16px; height: 16px; }
+
+  /* Timeline */
+  .tl { list-style: none; margin: 0; padding: 0; }
+  .tl li { display: flex; gap: 11px; align-items: flex-start; padding: 4px 0; }
+  .tl .t-dot {
+    width: 20px; height: 20px; border-radius: 50%; flex: none; margin-top: 1px;
+    display: grid; place-items: center; font-size: 10.5px; font-weight: 600;
+    background: var(--seg-track); color: var(--text-2);
+  }
+  .tl li.first .t-dot { background: var(--accent); color: var(--accent-text); }
+  .tl .t-label { font-size: 12.5px; color: var(--text); }
+  .tl .t-time { font-size: 11px; color: var(--text-3); margin-top: 0; }
+
+  .done { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--divider); font-size: 12px; color: var(--text-2); }
+
+  /* Toast */
+  #toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 16px);
+    background: var(--card); color: var(--text); border: 1px solid var(--card-border);
+    padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 500;
+    opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; z-index: 60;
+    box-shadow: 0 10px 32px rgba(0,0,0,0.3);
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+  /* Language switch */
+  .lang-switch { display: inline-flex; gap: 2px; padding: 2px; border-radius: 6px; background: var(--seg-track); }
+  .lang-btn {
+    border: 0; background: transparent; color: var(--text-2); font-family: inherit; font-size: 12px;
+    font-weight: 600; letter-spacing: .03em; padding: 4px 9px; border-radius: 4px; cursor: pointer;
+    transition: background .12s, color .12s;
+  }
+  .lang-btn:hover { color: var(--text); }
+  .lang-btn.on { background: var(--card); color: var(--text); box-shadow: var(--shadow); }
+
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="app-header">
+    <div class="logo" aria-hidden="true">🍕</div>
+    <div>
+      <h1>Pizza Dough Calculator</h1>
+      <p class="subtitle">Baker's percentages and yeast amounts adjusted for time and temperature</p>
+    </div>
+    <div class="header-actions">
+      <button class="ghost-btn" id="reset-btn" type="button" title="Reset all parameters to their defaults">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v5h5"/></svg>
+        Reset
+      </button>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button class="lang-btn" type="button" data-lang="en" aria-pressed="true" title="English" lang="en">EN</button>
+        <button class="lang-btn" type="button" data-lang="ru" aria-pressed="false" title="Русский" lang="ru">RU</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="section">
+    <h2 class="section-title" id="presets-title">Pizza style</h2>
+    <div class="presets" role="group" aria-labelledby="presets-title">
+      <button class="preset" type="button" data-preset="neapolitan" aria-pressed="false">
+        <span class="p-name"><span class="p-dot" aria-hidden="true"></span>Neapolitan</span>
+        <span class="p-sub">AVPN · 62% · 24 h cold</span>
+      </button>
+      <button class="preset" type="button" data-preset="ny" aria-pressed="false">
+        <span class="p-name"><span class="p-dot" aria-hidden="true"></span>New York</span>
+        <span class="p-sub">63% · oil and sugar · 24 h</span>
+      </button>
+      <button class="preset" type="button" data-preset="roman" aria-pressed="false">
+        <span class="p-name"><span class="p-dot" aria-hidden="true"></span>Roman (Teglia)</span>
+        <span class="p-sub">78% · 48 h cold</span>
+      </button>
+      <button class="preset" type="button" data-preset="quick" aria-pressed="false">
+        <span class="p-name"><span class="p-dot" aria-hidden="true"></span>Quick home</span>
+        <span class="p-sub">65% · 3 h room</span>
+      </button>
+    </div>
+  </section>
+
+  <div class="layout">
+
+    <div class="settings-col">
+      <section class="card">
+        <h3 class="card-title">Basic parameters</h3>
+        <p class="card-desc">How many dough balls you want and how heavy</p>
+        <div class="param">
+          <label class="param-label" for="n-balls">Number of dough balls</label>
+          <input type="range" class="slider" id="p-balls" />
+          <div class="num-wrap"><input type="number" class="numin" id="n-balls" /><span class="unit">pcs</span></div>
+        </div>
+        <div class="param">
+          <label class="param-label" for="n-ballWeight">Weight per ball</label>
+          <input type="range" class="slider" id="p-ballWeight" />
+          <div class="num-wrap"><input type="number" class="numin" id="n-ballWeight" /><span class="unit">g</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3 class="card-title">Baker's percentages
+          <span class="tt" tabindex="0">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            <span class="ttbox">Percentages are based on the flour weight, which is always taken as 100%. That makes the recipe easy to scale to any amount of dough.</span>
+          </span>
+        </h3>
+        <p class="card-desc">% of the flour weight</p>
+        <div class="param">
+          <label class="param-label" for="n-water">Water / Hydration
+            <span class="tt" tabindex="0">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+              <span class="ttbox">Water per 100 g of flour. The higher the value, the softer and more open the crumb, but the stickier the dough.</span>
+            </span>
+          </label>
+          <input type="range" class="slider" id="p-water" />
+          <div class="num-wrap"><input type="number" class="numin" id="n-water" /><span class="unit">%</span></div>
+        </div>
+        <div class="param">
+          <label class="param-label" for="n-salt">Salt</label>
+          <input type="range" class="slider" id="p-salt" />
+          <div class="num-wrap"><input type="number" class="numin" id="n-salt" /><span class="unit">%</span></div>
+        </div>
+        <div class="param">
+          <label class="param-label" for="n-oil">Olive oil</label>
+          <input type="range" class="slider" id="p-oil" />
+          <div class="num-wrap"><input type="number" class="numin" id="n-oil" /><span class="unit">%</span></div>
+        </div>
+        <div class="param">
+          <label class="param-label" for="n-sugar">Sugar / honey</label>
+          <input type="range" class="slider" id="p-sugar" />
+          <div class="num-wrap"><input type="number" class="numin" id="n-sugar" /><span class="unit">%</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3 class="card-title">Fermentation and yeast
+          <span class="tt" tabindex="0">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            <span class="ttbox">The yeast amount is recalculated automatically: the warmer and the longer the fermentation, the less yeast is needed.</span>
+          </span>
+        </h3>
+        <p class="card-desc">Yeast is matched to the fermentation time and temperature automatically</p>
+
+        <span class="block-label" id="yeast-label">Yeast type</span>
+        <div class="segmented" role="group" aria-labelledby="yeast-label">
+          <button class="yeast-btn" type="button" data-yeast="idy" aria-pressed="false"><span class="yb-name">Instant dry</span><span class="yb-sub">baseline (IDY)</span></button>
+          <button class="yeast-btn" type="button" data-yeast="fresh" aria-pressed="false"><span class="yb-name">Fresh</span><span class="yb-sub">IDY × 3</span></button>
+          <button class="yeast-btn" type="button" data-yeast="active" aria-pressed="false"><span class="yb-name">Active dry</span><span class="yb-sub">IDY × 1.25</span></button>
+        </div>
+
+        <div class="grid2" style="margin-top:12px">
+          <div class="param">
+            <label class="param-label" for="n-roomTime">Room, time</label>
+            <input type="range" class="slider" id="p-roomTime" />
+            <div class="num-wrap"><input type="number" class="numin" id="n-roomTime" /><span class="unit">h</span></div>
+          </div>
+          <div class="param">
+            <label class="param-label" for="n-roomTemp">Room, temp.</label>
+            <input type="range" class="slider" id="p-roomTemp" />
+            <div class="num-wrap"><input type="number" class="numin" id="n-roomTemp" /><span class="unit">°C</span></div>
+          </div>
+          <div class="param">
+            <label class="param-label" for="n-coldTime">Fridge, time</label>
+            <input type="range" class="slider" id="p-coldTime" />
+            <div class="num-wrap"><input type="number" class="numin" id="n-coldTime" /><span class="unit">h</span></div>
+          </div>
+          <div class="param">
+            <label class="param-label" for="n-coldTemp">Fridge, temp.</label>
+            <input type="range" class="slider" id="p-coldTemp" />
+            <div class="num-wrap"><input type="number" class="numin" id="n-coldTemp" /><span class="unit">°C</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="results-col">
+      <div class="results-sticky">
+        <section class="card">
+          <h3 class="card-title">Recipe</h3>
+          <p class="card-desc" id="r-sub">—</p>
+
+          <ul class="r-list">
+            <li class="r-item">
+              <span class="r-name">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V9"/><path d="M12 9c0-2.6 2.1-4.7 4.7-4.7S21.4 6.4 21.4 9H12"/><path d="M12 9C12 6.4 9.9 4.3 7.3 4.3S2.6 6.4 2.6 9H12"/></svg>
+                Flour
+              </span>
+              <span class="r-val" id="r-flour">—</span>
+            </li>
+            <li class="r-item">
+              <span class="r-name">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c3 3.2 6 6 6 9a6 6 0 0 1-12 0c0-3 3-5.8 6-9Z"/></svg>
+                Water
+              </span>
+              <span class="r-val" id="r-water">—</span>
+            </li>
+            <li class="r-item">
+              <span class="r-name">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10h8l-1 9.2a2 2 0 0 1-2 1.8h-2a2 2 0 0 1-2-1.8L8 10Z"/><path d="M8 10c0-2.4 1-4 2.5-5M16 10c0-2.4-1-4-2.5-5"/><path d="M10 14h.01M12 16h.01M14 14h.01"/></svg>
+                Salt
+              </span>
+              <span class="r-val" id="r-salt">—</span>
+            </li>
+            <li class="r-item" id="r-oil-row">
+              <span class="r-name">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v2.5L7.4 9.6A4 4 0 0 0 7 12v6a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-6c0-1-.4-1.9-1-2.6L14 5.5V3"/><path d="M9.5 14h5"/></svg>
+                Olive oil
+              </span>
+              <span class="r-val" id="r-oil">—</span>
+            </li>
+            <li class="r-item" id="r-sugar-row">
+              <span class="r-name">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5 7.5v9l7 4 7-4v-9l-7-4Z"/><path d="M5 7.5l7 4 7-4M12 11.5V20"/></svg>
+                Sugar / honey
+              </span>
+              <span class="r-val" id="r-sugar">—</span>
+            </li>
+            <li class="r-item">
+              <span class="r-name">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="14" r="3.2"/><circle cx="15.5" cy="10" r="2.2"/><circle cx="15.5" cy="17" r="2.2"/></svg>
+                <span id="r-yeast-label">Yeast</span>
+              </span>
+              <span class="r-val" id="r-yeast">—</span>
+            </li>
+          </ul>
+          <p class="r-note" id="r-yeast-note"></p>
+          <p class="tech" id="r-tech"></p>
+          <p class="warn" id="r-warn" role="status" hidden></p>
+
+          <div class="stats">
+            <div class="stat"><div class="s-label">Dough</div><div class="s-val" id="r-total">—</div></div>
+            <div class="stat"><div class="s-label">1 ball</div><div class="s-val" id="r-ball">—</div></div>
+            <div class="stat"><div class="s-label">Flour</div><div class="s-val" id="r-flour2">—</div></div>
+          </div>
+
+          <div style="margin-top:12px">
+            <button class="btn" id="copy-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy recipe
+            </button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3 class="card-title">Preparation timeline</h3>
+          <ol class="tl" id="timeline"></ol>
+          <p class="done" id="r-done"></p>
+        </section>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'pizzaCalculator.state.v1';
+  var FINAL_PROOF_HOURS = 1.5;
+
+  var defaults = {
+    balls: 1, ballWeight: 250,
+    water: 62, salt: 2.8, oil: 0, sugar: 0,
+    roomTime: 4, roomTemp: 22, coldTime: 24, coldTemp: 4,
+    yeastType: 'idy'
+  };
+
+  var params = {
+    balls:      { min: 1,  max: 50, step: 1,   def: 1 },
+    ballWeight: { min: 100,max: 500,step: 1,   def: 250 },
+    water:      { min: 50, max: 85, step: 0.5, def: 62 },
+    salt:       { min: 1.5,max: 3.5,step: 0.1, def: 2.8 },
+    oil:        { min: 0,  max: 6,  step: 0.1, def: 0 },
+    sugar:      { min: 0,  max: 4,  step: 0.1, def: 0 },
+    roomTime:   { min: 0,  max: 24, step: 0.5, def: 4 },
+    roomTemp:   { min: 16, max: 32, step: 0.5, def: 22 },
+    coldTime:   { min: 0,  max: 96, step: 1,   def: 24 },
+    coldTemp:   { min: 2,  max: 10, step: 0.5, def: 4 }
+  };
+
+  var UNITS = {
+    en: {
+      balls: 'pcs', ballWeight: 'g',
+      water: '%', salt: '%', oil: '%', sugar: '%',
+      roomTime: 'h', roomTemp: '°C', coldTime: 'h', coldTemp: '°C'
+    },
+    ru: {
+      balls: 'шт', ballWeight: 'г',
+      water: '%', salt: '%', oil: '%', sugar: '%',
+      roomTime: 'ч', roomTemp: '°C', coldTime: 'ч', coldTemp: '°C'
+    }
+  };
+  var units = UNITS.en;
+
+  var presets = {
+    neapolitan: { water:62, salt:2.8, oil:0, sugar:0, roomTime:4, roomTemp:22, coldTime:24, coldTemp:4 },
+    ny:         { water:63, salt:2.5, oil:2.5, sugar:1.5, roomTime:3, roomTemp:22, coldTime:24, coldTemp:4 },
+    roman:      { water:78, salt:2.5, oil:3, sugar:0, roomTime:4, roomTemp:22, coldTime:48, coldTemp:4 },
+    quick:      { water:65, salt:2.2, oil:2, sugar:1, roomTime:3, roomTemp:24, coldTime:0, coldTemp:4 }
+  };
+
+  var yeastNames = { idy: 'Yeast (instant dry)', fresh: 'Yeast (fresh)', active: 'Yeast (active dry)' };
+  var yeastShort = { idy: 'instant dry (IDY)', fresh: 'fresh compressed', active: 'active dry (ADY)' };
+  var yeastTypes = ['idy', 'fresh', 'active'];
+
+  /* ---------- localization ----------
+     English is the source language: every key below is the English UI string,
+     including the dynamic templates with {placeholders}. Static markup is
+     translated node by node (collectI18n), everything generated in JS goes
+     through t(). Add a language by adding one more object here and one entry
+     in LOCALES. */
+  var LOCALES = { en: 'en-US', ru: 'ru-RU' };
+  var lang = 'en';
+
+  var I18N = {
+    ru: {
+      /* header */
+      'Pizza Dough Calculator': 'Калькулятор теста для пиццы',
+      "Baker's percentages and yeast amounts adjusted for time and temperature":
+        'Пекарские проценты и количество дрожжей с поправкой на время и температуру',
+      'Reset': 'Сбросить',
+      'Reset all parameters to their defaults': 'Сбросить все параметры к значениям по умолчанию',
+      'Language': 'Язык',
+
+      /* presets */
+      'Pizza style': 'Стиль пиццы',
+      'Neapolitan': 'Неаполитанская',
+      'AVPN · 62% · 24 h cold': 'AVPN · 62% · 24 ч в холоде',
+      'New York': 'Нью-Йорк',
+      '63% · oil and sugar · 24 h': '63% · масло и сахар · 24 ч',
+      'Roman (Teglia)': 'Римская (Teglia)',
+      '78% · 48 h cold': '78% · 48 ч в холоде',
+      'Quick home': 'Быстрая домашняя',
+      '65% · 3 h room': '65% · 3 ч при комнатной',
+
+      /* basic parameters */
+      'Basic parameters': 'Основные параметры',
+      'How many dough balls you want and how heavy': 'Сколько шариков теста нужно и какого веса',
+      'Number of dough balls': 'Количество шариков теста',
+      'Weight per ball': 'Вес одного шарика',
+      'pcs': 'шт',
+      'g': 'г',
+
+      /* baker's percentages */
+      "Baker's percentages": 'Пекарские проценты',
+      'Percentages are based on the flour weight, which is always taken as 100%. That makes the recipe easy to scale to any amount of dough.':
+        'Проценты считаются от веса муки, который всегда принимается за 100%. Поэтому рецепт легко пересчитать на любое количество теста.',
+      '% of the flour weight': '% от веса муки',
+      'Water / Hydration': 'Вода / гидратация',
+      'Water per 100 g of flour. The higher the value, the softer and more open the crumb, but the stickier the dough.':
+        'Вода на 100 г муки. Чем выше значение, тем мягче и пористее мякиш, но тем липче тесто.',
+      'Salt': 'Соль',
+      'Olive oil': 'Оливковое масло',
+      'Sugar / honey': 'Сахар / мёд',
+
+      /* fermentation */
+      'Fermentation and yeast': 'Ферментация и дрожжи',
+      'The yeast amount is recalculated automatically: the warmer and the longer the fermentation, the less yeast is needed.':
+        'Количество дрожжей пересчитывается автоматически: чем теплее и дольше ферментация, тем меньше дрожжей нужно.',
+      'Yeast is matched to the fermentation time and temperature automatically':
+        'Дрожжи подбираются под время и температуру ферментации автоматически',
+      'Yeast type': 'Тип дрожжей',
+      'Instant dry': 'Инстантные сухие',
+      'baseline (IDY)': 'базовые (IDY)',
+      'Fresh': 'Свежие',
+      'Active dry': 'Активные сухие',
+      'Room, time': 'Комната, время',
+      'Room, temp.': 'Комната, темп.',
+      'Fridge, time': 'Холодильник, время',
+      'Fridge, temp.': 'Холодильник, темп.',
+      'h': 'ч',
+
+      /* recipe card */
+      'Recipe': 'Рецепт',
+      'Flour': 'Мука',
+      'Water': 'Вода',
+      'Yeast': 'Дрожжи',
+      'Dough': 'Тесто',
+      '1 ball': '1 шарик',
+      'Copy recipe': 'Скопировать рецепт',
+      'Preparation timeline': 'План подготовки',
+
+      /* yeast names */
+      'Yeast (instant dry)': 'Дрожжи (инстантные сухие)',
+      'Yeast (fresh)': 'Дрожжи (свежие)',
+      'Yeast (active dry)': 'Дрожжи (активные сухие)',
+      'instant dry (IDY)': 'инстантные сухие (IDY)',
+      'fresh compressed': 'свежие прессованные',
+      'active dry (ADY)': 'активные сухие (ADY)',
+
+      /* validation */
+      'Allowed: {min}–{max} {unit}': 'Допустимо: от {min} до {max} {unit}',
+      'Enter a number from {min} to {max} {unit}': 'Введите число от {min} до {max} {unit}',
+      'Whole numbers only, from {min} to {max}': 'Только целые числа, от {min} до {max}',
+      'Allowed range: {min} to {max} {unit}': 'Допустимый диапазон: от {min} до {max} {unit}',
+
+      /* warnings */
+      'No fermentation time set: yeast is calculated for the minimum window of ~1 h. Specify a room or cold fermentation time.':
+        'Время ферментации не задано: дрожжи рассчитаны на минимальное окно ~1 ч. Укажите время ферментации при комнатной температуре или в холодильнике.',
+      'Very short fermentation ({hours} equivalent h): the yeast amount includes a safety margin, so the dough may not have enough time to rise.':
+        'Очень короткая ферментация ({hours} экв. ч): в количестве дрожжей есть запас, но тесту может не хватить времени подойти.',
+      'Less than 0.1 g of yeast: use a scale with 0.01 g resolution or make a larger batch.':
+        'Меньше 0,1 г дрожжей: нужны весы с точностью 0,01 г или замес побольше.',
+      'The fridge is above 8 °C: the dough will ferment faster, check it earlier.':
+        'В холодильнике выше 8 °C: тесто будет бродить быстрее, проверьте его раньше.',
+
+      /* results */
+      'Equivalent: {list}': 'Эквивалент: {list}',
+      'instant dry': 'инстантных',
+      'fresh': 'свежих',
+      'active dry': 'активных',
+      'IDY {pct} of flour · fermentation equivalent {value}': 'IDY {pct} от муки · эквивалент ферментации {value}',
+      '{hours} h at 22 °C': '{hours} ч при 22 °C',
+      'not set': 'не задана',
+      'Makes {balls} × {weight} g · total {pct}% of flour': 'Выход: {balls} × {weight} г · всего {pct}% от муки',
+
+      /* timeline */
+      'Mix the dough — all ingredients together': 'Замесить тесто — все ингредиенты вместе',
+      'Room fermentation ({temp} °C) — {hours} h': 'Ферментация при комнатной ({temp} °C) — {hours} ч',
+      'Cold fermentation in the fridge ({temp} °C) — {hours} h':
+        'Холодовая ферментация в холодильнике ({temp} °C) — {hours} ч',
+      'Divide into balls, then temper and proof (~{hours} h)':
+        'Разделить на шарики, затем согреть и дать подойти (~{hours} ч)',
+      'start': 'старт',
+      'by {hours} h': 'к {hours} ч',
+      'The dough should be ready to bake about {hours} h after mixing.':
+        'Тесто будет готово к выпечке примерно через {hours} ч после замеса.',
+
+      /* recipe text */
+      '🍕 Pizza — dough recipe': '🍕 Пицца — рецепт теста',
+      'Balls: {balls} × {weight} g': 'Шарики: {balls} × {weight} г',
+      'Ingredients:': 'Ингредиенты:',
+      '• Flour — {value} g': '• Мука — {value} г',
+      '• Water — {value} g ({pct}%)': '• Вода — {value} г ({pct}%)',
+      '• Salt — {value} g ({pct}%)': '• Соль — {value} г ({pct}%)',
+      '• Olive oil — {value} g ({pct}%)': '• Оливковое масло — {value} г ({pct}%)',
+      '• Sugar / honey — {value} g ({pct}%)': '• Сахар / мёд — {value} г ({pct}%)',
+      '• Yeast ({kind}) — {value}': '• Дрожжи ({kind}) — {value}',
+      'Total dough weight: {value} g': 'Общий вес теста: {value} г',
+      'Weight per ball: {value} g': 'Вес одного шарика: {value} г',
+      'Hydration: {pct}%': 'Гидратация: {pct}%',
+      'Fermentation:': 'Ферментация:',
+      '• Room: {hours} h at {temp} °C': '• Комната: {hours} ч при {temp} °C',
+      '• Cold: {hours} h at {temp} °C': '• Холод: {hours} ч при {temp} °C',
+      '• Ready to bake in about {hours} h': '• Готово к выпечке примерно через {hours} ч',
+      'Values are rounded, so the sum may differ by 1–2 g.':
+        'Значения округлены, поэтому сумма может отличаться на 1–2 г.',
+
+      /* toasts */
+      'Recipe copied': 'Рецепт скопирован',
+      'Could not copy the recipe': 'Не удалось скопировать рецепт',
+      'Settings reset': 'Настройки сброшены'
+    }
+  };
+
+  function t(key, vars) {
+    var dict = I18N[lang];
+    var out = (dict && Object.prototype.hasOwnProperty.call(dict, key)) ? dict[key] : key;
+    if (vars) {
+      Object.keys(vars).forEach(function (k) {
+        out = out.split('{' + k + '}').join(String(vars[k]));
+      });
+    }
+    // "24 ч", "22 °C": keep the number and its unit on one line.
+    if (lang === 'ru') out = out.replace(/(\d) (г|ч|°C|шт|шарик)/g, '$1\u00A0$2');
+    return out;
+  }
+
+  function yeastName(type) { return t(yeastNames[type]); }
+  function yeastShortName(type) { return t(yeastShort[type]); }
+
+  var i18nTextNodes = [];
+  var i18nAttrNodes = [];
+
+  function collectI18n() {
+    var dict = I18N.ru;
+    function has(text) { return Object.prototype.hasOwnProperty.call(dict, text); }
+
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      var raw = node.nodeValue;
+      var text = raw.trim();
+      if (!text || !has(text)) continue;
+      var start = raw.indexOf(text);
+      i18nTextNodes.push({
+        node: node, en: text,
+        lead: raw.slice(0, start), trail: raw.slice(start + text.length)
+      });
+    }
+
+    var attrNames = ['title', 'aria-label', 'placeholder'];
+    var els = document.querySelectorAll('[title],[aria-label],[placeholder]');
+    for (var i = 0; i < els.length; i++) {
+      for (var a = 0; a < attrNames.length; a++) {
+        var value = els[i].getAttribute(attrNames[a]);
+        if (value && has(value)) i18nAttrNodes.push({ el: els[i], name: attrNames[a], en: value });
+      }
+    }
+  }
+
+  function applyLang(next) {
+    lang = (next === 'ru') ? 'ru' : 'en';
+    units = UNITS[lang];
+    document.documentElement.lang = lang;
+
+    var dict = I18N[lang] || {};
+    function tr(text) { return Object.prototype.hasOwnProperty.call(dict, text) ? dict[text] : text; }
+
+    i18nTextNodes.forEach(function (r) { r.node.nodeValue = r.lead + tr(r.en) + r.trail; });
+    i18nAttrNodes.forEach(function (r) { r.el.setAttribute(r.name, tr(r.en)); });
+    document.title = t('Pizza Dough Calculator');
+
+    for (var i = 0; i < langBtns.length; i++) {
+      var on = langBtns[i].getAttribute('data-lang') === lang;
+      langBtns[i].classList.toggle('on', on);
+      langBtns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function detectLang() {
+    var m = location.search.match(/[?&]lang=(en|ru)(?:&|$)/);
+    if (m) return m[1];
+    if (storedLang === 'en' || storedLang === 'ru') return storedLang;
+    var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ''];
+    for (var i = 0; i < list.length; i++) {
+      if (/^ru\b/i.test(list[i])) return 'ru';
+      if (/^en\b/i.test(list[i])) return 'en';
+    }
+    return 'en';
+  }
+
+  function refreshDynamic() {
+    recalc();
+    Object.keys(params).forEach(function (name) {
+      var r = $('p-' + name);
+      if (r) {
+        sliderLabel(name, r);
+        updateSliderA11y(name);
+      }
+    });
+  }
+
+  // Yeast model: equivalent hours at 22 °C (Q10 = 2),
+  // IDY% = A / E^p. Upper limit 2.5%, minimum calculation window 1 h.
+  var YEAST = { Q10: 2.0, TREF: 22, A: 0.024, P: 1.25, MAX_PCT: 0.025, MIN_HOURS: 1.0 };
+
+  var state = {};
+  Object.keys(defaults).forEach(function (k) { state[k] = defaults[k]; });
+
+  var storedLang = null;
+  var last = null;
+  var saveTimer = null;
+
+  function $(id) { return document.getElementById(id); }
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+  function round4(v) { return Math.round(v * 10000) / 10000; }
+
+  function snap(name, value) {
+    var cfg = params[name];
+    var v = clamp(parseNumber(value), cfg.min, cfg.max);
+    var steps = Math.round((v - cfg.min) / cfg.step);
+    return round4(clamp(cfg.min + steps * cfg.step, cfg.min, cfg.max));
+  }
+
+  function parseNumber(raw) {
+    if (raw === null || typeof raw === 'undefined') return NaN;
+    var s = String(raw).trim().replace(/\s/g, '').replace(',', '.');
+    if (s === '') return NaN;
+    return Number(s);
+  }
+
+  function loc() { return LOCALES[lang] || LOCALES.en; }
+  function unitG() { return lang === 'ru' ? '\u00A0г' : ' g'; }
+
+  function fmtInt(n) { return Math.round(n).toLocaleString(loc()); }
+  function fmt1(n) { return n.toLocaleString(loc(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+  function fmt2(n) { return n.toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function fmtPct(n) { return n.toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 3 }) + '%'; }
+
+  function fmtYeast(n) {
+    if (!isFinite(n)) return '—';
+    if (n < 0.005) return '< ' + fmt2(0.01) + unitG();
+    return n < 1 ? fmt2(n) + unitG() : fmt1(n) + unitG();
+  }
+
+  function fmtH(n) {
+    if (!isFinite(n)) return '—';
+    if (Math.abs(n - Math.round(n)) < 1e-9) return String(Math.round(n));
+    return fmt1(n);
+  }
+
+  function fmtTemp(n) {
+    if (!isFinite(n)) return '—';
+    if (Math.abs(n - Math.round(n)) < 1e-9) return String(Math.round(n));
+    return fmt1(n);
+  }
+
+  function fillSlider(r) {
+    var min = +r.min, max = +r.max, v = +r.value;
+    var p = (v - min) / (max - min) * 100;
+    r.style.background = 'linear-gradient(90deg, var(--accent) ' + p + '%, var(--track) ' + p + '%)';
+  }
+
+  var _fitTimer = null;
+  function notifyFit() {
+    if (!(window.chrome && window.chrome.webview && window.chrome.webview.postMessage)) return;
+    clearTimeout(_fitTimer);
+    _fitTimer = setTimeout(function () {
+      try { window.chrome.webview.postMessage('fit'); } catch (e) {}
+    }, 150);
+  }
+
+  /* ---------- settings persistence ---------- */
+  function readStored() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      var data = JSON.parse(raw);
+      if (!data || typeof data !== 'object') return false;
+      var loaded = false;
+      Object.keys(params).forEach(function (name) {
+        var v = parseNumber(data[name]);
+        if (isFinite(v)) {
+          state[name] = snap(name, v);
+          loaded = true;
+        }
+      });
+      if (yeastTypes.indexOf(data.yeastType) >= 0) {
+        state.yeastType = data.yeastType;
+        loaded = true;
+      }
+      if (data.lang === 'en' || data.lang === 'ru') storedLang = data.lang;
+      return loaded;
+    } catch (e) { return false; }
+  }
+
+  function saveNow() {
+    var data = {};
+    Object.keys(state).forEach(function (k) { data[k] = state[k]; });
+    data.lang = lang;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+  }
+
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 250);
+  }
+
+  /* ---------- input fields ---------- */
+  function setInvalid(field, name, bad, note) {
+    field.classList.toggle('invalid', !!bad);
+    if (bad) {
+      field.setAttribute('aria-invalid', 'true');
+      field.title = note || t('Allowed: {min}–{max} {unit}', {
+        min: params[name].min, max: params[name].max, unit: units[name]
+      });
+    } else {
+      field.removeAttribute('aria-invalid');
+      field.removeAttribute('title');
+    }
+  }
+
+  function setParam(name, value, opts) {
+    opts = opts || {};
+    var v = snap(name, value);
+    if (!isFinite(v)) return;
+    state[name] = v;
+    var r = $('p-' + name), n = $('n-' + name);
+    if (r) { r.value = v; fillSlider(r); }
+    if (n) { n.value = v; setInvalid(n, name, false); }
+    if (!opts.silent) {
+      recalc();
+      if (!opts.noSave) scheduleSave();
+    }
+  }
+
+  function sliderLabel(name, slider) {
+    var label = document.querySelector('label[for="n-' + name + '"]');
+    if (!label) return;
+    var clone = label.cloneNode(true);
+    var tips = clone.querySelectorAll('.tt');
+    for (var i = 0; i < tips.length; i++) tips[i].remove();
+    var text = clone.textContent.replace(/\s+/g, ' ').trim();
+    if (text) slider.setAttribute('aria-label', text);
+  }
+
+  function updateSliderA11y(name) {
+    var r = $('p-' + name);
+    if (r) r.setAttribute('aria-valuetext', state[name] + ' ' + units[name]);
+  }
+
+  function updateAllSliderA11y() {
+    Object.keys(params).forEach(updateSliderA11y);
+  }
+
+  /* ---------- presets ---------- */
+  var presetBtns = document.querySelectorAll('[data-preset]');
+  var langBtns = document.querySelectorAll('[data-lang]');
+
+  function syncPresetHighlight() {
+    var active = null;
+    Object.keys(presets).forEach(function (id) {
+      if (active) return;
+      var p = presets[id];
+      var match = Object.keys(p).every(function (k) {
+        return Math.abs(state[k] - p[k]) < 1e-9;
+      });
+      if (match) active = id;
+    });
+    for (var i = 0; i < presetBtns.length; i++) {
+      var on = presetBtns[i].getAttribute('data-preset') === active;
+      presetBtns[i].classList.toggle('on', on);
+      presetBtns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  /* ---------- yeast ---------- */
+  var yeastBtns = document.querySelectorAll('[data-yeast]');
+
+  function updateYeastButtons() {
+    for (var i = 0; i < yeastBtns.length; i++) {
+      var on = yeastBtns[i].getAttribute('data-yeast') === state.yeastType;
+      yeastBtns[i].classList.toggle('on', on);
+      yeastBtns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function computeYeast(flour) {
+    var Eraw = state.roomTime * Math.pow(YEAST.Q10, (state.roomTemp - YEAST.TREF) / 10) +
+               state.coldTime * Math.pow(YEAST.Q10, (state.coldTemp - YEAST.TREF) / 10);
+    if (!isFinite(Eraw) || Eraw < 0) Eraw = 0;
+    var E = Math.max(Eraw, YEAST.MIN_HOURS);
+    var idyPct = Math.min(YEAST.A / Math.pow(E, YEAST.P), YEAST.MAX_PCT);
+    var idy = flour * idyPct;
+    return {
+      idy: idy,
+      fresh: idy * 3,
+      active: idy * 1.25,
+      idyPct: idyPct,
+      effectiveHours: Eraw,
+      belowMin: Eraw < YEAST.MIN_HOURS,
+      noFermentation: state.roomTime <= 0 && state.coldTime <= 0
+    };
+  }
+
+  function buildWarnings(yeast) {
+    var w = [];
+    if (yeast.noFermentation) {
+      w.push(t('No fermentation time set: yeast is calculated for the minimum window of ~1 h. Specify a room or cold fermentation time.'));
+    } else if (yeast.belowMin) {
+      w.push(t('Very short fermentation ({hours} equivalent h): the yeast amount includes a safety margin, so the dough may not have enough time to rise.',
+        { hours: fmtH(yeast.effectiveHours) }));
+    }
+    if (yeast.idy < 0.1) {
+      w.push(t('Less than 0.1 g of yeast: use a scale with 0.01 g resolution or make a larger batch.'));
+    }
+    if (state.coldTime > 0 && state.coldTemp >= 8) {
+      w.push(t('The fridge is above 8 °C: the dough will ferment faster, check it earlier.'));
+    }
+    return w;
+  }
+
+  /* ---------- calculation ---------- */
+  function recalc() {
+    var balls = Math.max(1, Math.round(state.balls));
+    var ballW = Math.max(1, Math.round(state.ballWeight));
+    var total = balls * ballW;
+    var pctSum = 100 + state.water + state.salt + state.oil + state.sugar;
+    var flour = total * 100 / pctSum;
+    var water = flour * state.water / 100;
+    var salt = flour * state.salt / 100;
+    var oil = flour * state.oil / 100;
+    var sugar = flour * state.sugar / 100;
+    var yeast = computeYeast(flour);
+    var warnings = buildWarnings(yeast);
+    var totalHours = Math.max(0, state.roomTime) + Math.max(0, state.coldTime) + FINAL_PROOF_HOURS;
+
+    last = {
+      balls: balls, ballW: ballW, total: total, pctSum: pctSum,
+      flour: flour, water: water, salt: salt, oil: oil, sugar: sugar,
+      yeast: yeast, warnings: warnings, totalHours: totalHours
+    };
+
+    $('r-flour').textContent = fmtInt(flour) + unitG();
+    $('r-flour2').textContent = fmtInt(flour) + unitG();
+    $('r-water').textContent = fmtInt(water) + unitG();
+    $('r-salt').textContent = fmt1(salt) + unitG();
+    $('r-oil').textContent = fmt1(oil) + unitG();
+    $('r-sugar').textContent = fmt1(sugar) + unitG();
+
+    var yg = yeast[state.yeastType];
+    $('r-yeast').textContent = fmtYeast(yg);
+    $('r-yeast-label').textContent = yeastName(state.yeastType);
+
+    var eq = [];
+    if (state.yeastType !== 'idy') eq.push(fmtYeast(yeast.idy) + ' ' + t('instant dry'));
+    if (state.yeastType !== 'fresh') eq.push(fmtYeast(yeast.fresh) + ' ' + t('fresh'));
+    if (state.yeastType !== 'active') eq.push(fmtYeast(yeast.active) + ' ' + t('active dry'));
+    $('r-yeast-note').textContent = t('Equivalent: {list}', { list: eq.join(' · ') });
+
+    $('r-tech').textContent = t('IDY {pct} of flour · fermentation equivalent {value}', {
+      pct: fmtPct(yeast.idyPct * 100),
+      value: yeast.noFermentation ? t('not set') : t('{hours} h at 22 °C', { hours: fmt1(yeast.effectiveHours) })
+    });
+
+    var warnEl = $('r-warn');
+    if (warnings.length) {
+      warnEl.textContent = '⚠ ' + warnings.join(' ');
+      warnEl.hidden = false;
+    } else {
+      warnEl.textContent = '';
+      warnEl.hidden = true;
+    }
+
+    $('r-oil-row').classList.toggle('dim', oil <= 0);
+    $('r-sugar-row').classList.toggle('dim', sugar <= 0);
+
+    $('r-total').textContent = fmtInt(total) + unitG();
+    $('r-ball').textContent = fmtInt(ballW) + unitG();
+    $('r-sub').textContent = t('Makes {balls} × {weight} g · total {pct}% of flour', {
+      balls: fmtInt(balls), weight: fmtInt(ballW), pct: fmt1(pctSum)
+    });
+
+    renderTimeline();
+    syncPresetHighlight();
+    notifyFit();
+  }
+
+  /* ---------- timeline ---------- */
+  function renderTimeline() {
+    var ol = $('timeline');
+    var items = [];
+    var elapsed = 0;
+
+    items.push({ first: true, end: 0, label: t('Mix the dough — all ingredients together') });
+
+    if (state.roomTime > 0) {
+      elapsed += state.roomTime;
+      items.push({
+        first: false, end: elapsed,
+        label: t('Room fermentation ({temp} °C) — {hours} h', {
+          temp: fmtTemp(state.roomTemp), hours: fmtH(state.roomTime)
+        })
+      });
+    }
+    if (state.coldTime > 0) {
+      elapsed += state.coldTime;
+      items.push({
+        first: false, end: elapsed,
+        label: t('Cold fermentation in the fridge ({temp} °C) — {hours} h', {
+          temp: fmtTemp(state.coldTemp), hours: fmtH(state.coldTime)
+        })
+      });
+    }
+    elapsed += FINAL_PROOF_HOURS;
+    items.push({
+      first: false, end: elapsed,
+      label: t('Divide into balls, then temper and proof (~{hours} h)', { hours: fmtH(FINAL_PROOF_HOURS) })
+    });
+
+    ol.innerHTML = '';
+    items.forEach(function (it, i) {
+      var li = document.createElement('li');
+      if (it.first) li.className = 'first';
+
+      var dot = document.createElement('span');
+      dot.className = 't-dot';
+      dot.textContent = i + 1;
+
+      var body = document.createElement('div');
+      var lab = document.createElement('div');
+      lab.className = 't-label';
+      lab.textContent = it.label;
+
+      var time = document.createElement('div');
+      time.className = 't-time';
+      time.textContent = it.first ? t('start') : t('by {hours} h', { hours: fmtH(it.end) });
+
+      body.appendChild(lab);
+      body.appendChild(time);
+      li.appendChild(dot);
+      li.appendChild(body);
+      ol.appendChild(li);
+    });
+
+    $('r-done').textContent = t('The dough should be ready to bake about {hours} h after mixing.', {
+      hours: fmtH(elapsed)
+    });
+  }
+
+  /* ---------- recipe text ---------- */
+  function buildRecipeText() {
+    if (!last) return '';
+    var L = last;
+    var yg = L.yeast[state.yeastType];
+    var lines = [];
+
+    lines.push(t('🍕 Pizza — dough recipe'));
+    lines.push('─'.repeat(32));
+    lines.push(t('Balls: {balls} × {weight} g', { balls: fmtInt(L.balls), weight: fmtInt(L.ballW) }));
+    lines.push('');
+    lines.push(t('Ingredients:'));
+    lines.push(t('• Flour — {value} g', { value: fmtInt(L.flour) }));
+    lines.push(t('• Water — {value} g ({pct}%)', { value: fmtInt(L.water), pct: fmt1(state.water) }));
+    lines.push(t('• Salt — {value} g ({pct}%)', { value: fmt1(L.salt), pct: fmt1(state.salt) }));
+    if (L.oil > 0) lines.push(t('• Olive oil — {value} g ({pct}%)', { value: fmt1(L.oil), pct: fmt1(state.oil) }));
+    if (L.sugar > 0) lines.push(t('• Sugar / honey — {value} g ({pct}%)', { value: fmt1(L.sugar), pct: fmt1(state.sugar) }));
+    lines.push(t('• Yeast ({kind}) — {value}', { kind: yeastShortName(state.yeastType), value: fmtYeast(yg) }));
+    lines.push('');
+    lines.push(t('Total dough weight: {value} g', { value: fmtInt(L.total) }));
+    lines.push(t('Weight per ball: {value} g', { value: fmtInt(L.ballW) }));
+    lines.push(t('Hydration: {pct}%', { pct: fmt1(state.water) }));
+    lines.push('');
+    lines.push(t('Fermentation:'));
+    lines.push(t('• Room: {hours} h at {temp} °C', { hours: fmtH(state.roomTime), temp: fmtTemp(state.roomTemp) }));
+    lines.push(t('• Cold: {hours} h at {temp} °C', { hours: fmtH(state.coldTime), temp: fmtTemp(state.coldTemp) }));
+    lines.push(t('• Ready to bake in about {hours} h', { hours: fmtH(L.totalHours) }));
+    if (L.warnings.length) {
+      lines.push('');
+      L.warnings.forEach(function (w) { lines.push('⚠ ' + w); });
+    }
+    lines.push('');
+    lines.push(t('Values are rounded, so the sum may differ by 1–2 g.'));
+    return lines.join('\n');
+  }
+
+  /* ---------- toasts and clipboard ---------- */
+  function showToast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._t);
+    t._t = setTimeout(function () {
+      t.classList.remove('show');
+      t.textContent = '';
+    }, 2400);
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { ta.setSelectionRange(0, text.length); } catch (e) {}
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    showToast(ok ? t('Recipe copied') : t('Could not copy the recipe'));
+  }
+
+  function copyViaHost(text) {
+    if (!(window.chrome && window.chrome.webview && window.chrome.webview.postMessage)) return false;
+    var settled = false;
+    var timer = null;
+
+    function finish(ok) {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      try { window.chrome.webview.removeEventListener('message', onMessage); } catch (e) {}
+      showToast(ok ? t('Recipe copied') : t('Could not copy the recipe'));
+    }
+
+    function onMessage(ev) {
+      if (ev.data === 'copied') finish(true);
+      else if (ev.data === 'copy-failed') finish(false);
+    }
+
+    window.chrome.webview.addEventListener('message', onMessage);
+    timer = setTimeout(function () { finish(false); }, 1500);
+    try {
+      window.chrome.webview.postMessage('copy:' + text);
+    } catch (e) {
+      settled = true;
+      if (timer) clearTimeout(timer);
+      try { window.chrome.webview.removeEventListener('message', onMessage); } catch (e2) {}
+      return false;
+    }
+    return true;
+  }
+
+  function copyRecipe() {
+    var text = buildRecipeText();
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showToast(t('Recipe copied'));
+      }).catch(function () {
+        if (!copyViaHost(text)) fallbackCopy(text);
+      });
+    } else if (!copyViaHost(text)) {
+      fallbackCopy(text);
+    }
+  }
+
+  /* ---------- initialization ---------- */
+  readStored();
+  collectI18n();
+  applyLang(detectLang());
+
+  Object.keys(params).forEach(function (name) {
+    var cfg = params[name];
+    var r = $('p-' + name), n = $('n-' + name);
+    r.min = cfg.min; r.max = cfg.max; r.step = cfg.step;
+    n.min = cfg.min; n.max = cfg.max; n.step = cfg.step;
+    r.value = n.value = state[name];
+    fillSlider(r);
+    sliderLabel(name, r);
+    updateSliderA11y(name);
+
+    r.addEventListener('input', function () {
+      var v = parseNumber(r.value);
+      if (!isFinite(v)) return;
+      state[name] = v;
+      n.value = v;
+      setInvalid(n, name, false);
+      fillSlider(r);
+      updateSliderA11y(name);
+      recalc();
+      scheduleSave();
+    });
+    r.addEventListener('change', saveNow);
+
+    n.addEventListener('input', function () {
+      var raw = n.value;
+      var v = parseNumber(raw);
+      var integerParam = cfg.step === 1;
+      if (!isFinite(v)) {
+        setInvalid(n, name, true, 'Enter a number from ' + cfg.min + ' to ' + cfg.max + ' ' + units[name]);
+        return;
+      }
+      var bad = v < cfg.min || v > cfg.max;
+      if (integerParam && Math.abs(v - Math.round(v)) > 1e-9) bad = true;
+      setInvalid(n, name, bad,
+        integerParam
+          ? 'Whole numbers only, from ' + cfg.min + ' to ' + cfg.max
+          : 'Allowed range: ' + cfg.min + ' to ' + cfg.max + ' ' + units[name]);
+
+      var effective = clamp(v, cfg.min, cfg.max);
+      if (integerParam) effective = Math.round(effective);
+      state[name] = effective;
+      r.value = effective;
+      fillSlider(r);
+      updateSliderA11y(name);
+      recalc();
+    });
+
+    n.addEventListener('change', function () {
+      var v = parseNumber(n.value);
+      if (!isFinite(v)) {
+        n.value = state[name];
+        setInvalid(n, name, false);
+        return;
+      }
+      setParam(name, v);
+      syncPresetHighlight();
+      saveNow();
+    });
+  });
+
+  for (var y = 0; y < yeastBtns.length; y++) {
+    yeastBtns[y].addEventListener('click', function () {
+      state.yeastType = this.getAttribute('data-yeast');
+      updateYeastButtons();
+      recalc();
+      saveNow();
+    });
+  }
+
+  for (var p = 0; p < presetBtns.length; p++) {
+    presetBtns[p].addEventListener('click', function () {
+      var id = this.getAttribute('data-preset');
+      var preset = presets[id];
+      if (!preset) return;
+      Object.keys(preset).forEach(function (k) {
+        setParam(k, preset[k], { silent: true, noSave: true });
+      });
+      recalc();
+      saveNow();
+    });
+  }
+
+  for (var lb = 0; lb < langBtns.length; lb++) {
+    langBtns[lb].addEventListener('click', function () {
+      var next = this.getAttribute('data-lang');
+      if (next === lang) return;
+      applyLang(next);
+      refreshDynamic();
+      saveNow();
+    });
+  }
+
+  $('reset-btn').addEventListener('click', function () {
+    Object.keys(params).forEach(function (name) {
+      setParam(name, defaults[name], { silent: true, noSave: true });
+    });
+    state.yeastType = defaults.yeastType;
+    updateYeastButtons();
+    recalc();
+    saveNow();
+    showToast(t('Settings reset'));
+  });
+
+  $('copy-btn').addEventListener('click', copyRecipe);
+
+  updateYeastButtons();
+  updateAllSliderA11y();
+  recalc();
+})();
+</script>
+</body>
+</html>
